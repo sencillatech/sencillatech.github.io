@@ -257,20 +257,27 @@
     }, 250);
   }
 
-  function addCatalogService(service) {
-    var existing = serviceCards.filter(function (card) {
-      var choice = card.querySelector(".service-choice");
-      return choice && choice.value.toLowerCase() === service.service_name.toLowerCase();
-    })[0];
-    if (existing) return existing;
+  function getEffectiveServiceDiscount(service) {
+    if (!service || service.discount_active === false) return 0;
+    var raw = Math.min(100, Math.max(0, Number(service.discount_percentage || 0)));
+    if (raw <= 0) return 0;
+    var nowMs = Date.now();
+    if (service.discount_end_at) {
+      var endMs = Date.parse(service.discount_end_at);
+      if (Number.isFinite(endMs) && endMs < nowMs) return 0;
+    }
+    if (service.discount_start_at) {
+      var startMs = Date.parse(service.discount_start_at);
+      if (Number.isFinite(startMs) && startMs > nowMs) return 0;
+    }
+    return raw;
+  }
 
-    var card = document.createElement("label");
-    card.className = "service-option";
-    card.dataset.search = [service.category, service.service_group, service.description, service.best_for].join(" ").toLowerCase();
+  function applyServicePricingToCard(card, copy, service) {
     // Base price derived strictly from india_price_from and india_price_to (Do NOT consider website_price)
     var baseMin = service.india_price_from != null ? Number(service.india_price_from) : (service.real_price != null ? Number(service.real_price) : 0);
     var baseMax = service.india_price_to != null ? Number(service.india_price_to) : (service.real_price_to != null ? Number(service.real_price_to) : baseMin);
-    var discount = Math.min(100, Math.max(0, Number(service.discount_percentage || 0)));
+    var discount = getEffectiveServiceDiscount(service);
     var discMin = Math.round(baseMin * (1 - discount / 100));
     var discMax = Math.round(baseMax * (1 - discount / 100));
 
@@ -283,6 +290,40 @@
     card.dataset.discount = String(discount);
     card.dataset.custom = String(!baseMin && !baseMax);
     card.dataset.apiServiceId = service.id;
+
+    if (copy) {
+      var existingPill = copy.querySelector(".service-price-pill");
+      if (existingPill) existingPill.remove();
+      if (discMin > 0) {
+        var pricePill = document.createElement("span");
+        pricePill.className = "service-price-pill";
+        var formatINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+        if (discount > 0 && baseMin > discMin) {
+          pricePill.innerHTML = '<strong class="service-disc-price">' + formatINR.format(discMin) + '/day</strong> <del class="service-real-price">' + formatINR.format(baseMin) + '</del> <span class="service-discount-badge">' + discount + '% OFF</span>';
+        } else {
+          pricePill.innerHTML = '<strong class="service-disc-price">' + formatINR.format(discMin) + '/day</strong>';
+        }
+        copy.appendChild(pricePill);
+      }
+    }
+  }
+
+  function addCatalogService(service) {
+    var existing = serviceCards.filter(function (card) {
+      var choice = card.querySelector(".service-choice");
+      return choice && choice.value.toLowerCase() === service.service_name.toLowerCase();
+    })[0];
+    if (existing) {
+      var existingChoice = existing.querySelector(".service-choice");
+      if (existingChoice && !existingChoice.checked) {
+        applyServicePricingToCard(existing, existing.querySelector(".service-option-copy"), service);
+      }
+      return existing;
+    }
+
+    var card = document.createElement("label");
+    card.className = "service-option";
+    card.dataset.search = [service.category, service.service_group, service.description, service.best_for].join(" ").toLowerCase();
 
     var choice = document.createElement("input");
     choice.className = "service-choice";
@@ -304,17 +345,7 @@
     copy.appendChild(title);
     copy.appendChild(detail);
 
-    if (discMin > 0) {
-      var pricePill = document.createElement("span");
-      pricePill.className = "service-price-pill";
-      var formatINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-      if (discount > 0 && baseMin > discMin) {
-        pricePill.innerHTML = '<strong class="service-disc-price">' + formatINR.format(discMin) + '/day</strong> <del class="service-real-price">' + formatINR.format(baseMin) + '</del> <span class="service-discount-badge">' + discount + '% OFF</span>';
-      } else {
-        pricePill.innerHTML = '<strong class="service-disc-price">' + formatINR.format(discMin) + '/day</strong>';
-      }
-      copy.appendChild(pricePill);
-    }
+    applyServicePricingToCard(card, copy, service);
 
     card.appendChild(choice);
     card.appendChild(icon);

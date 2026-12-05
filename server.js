@@ -2,7 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = 8080;
+const PORT = Number(process.env.PORT) || 8080;
 const PUBLIC_DIR = __dirname;
 const API_TARGET_PORT = 8787;
 const API_TARGET_HOST = '127.0.0.1';
