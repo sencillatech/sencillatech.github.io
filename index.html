@@ -178,6 +178,7 @@
                 <div id="estimate-breakdown" class="estimate-breakdown" hidden>
                   <span class="estimate-discounted-badge" id="estimate-discount-badge"></span>
                   <span class="estimate-real-price" id="estimate-real-price"></span>
+                  <span class="estimate-discount-window" id="estimate-discount-window" hidden></span>
                 </div>
               </div>
               <p class="estimate-disclaimer">Sample INR rates for demonstration only—not SimpleiTech's confirmed price or a binding quotation. Your final written quote will confirm scope and fees.</p>
@@ -232,11 +233,15 @@
                   <span class="booking-conf-eyebrow">BOOKING CONFIRMED · OFFICIAL REQUEST RECORDED</span>
                   <h4 class="booking-conf-id-heading">Request Number: <strong id="confirmed-request-number">—</strong></h4>
                 </div>
-                <button type="button" class="btn-copy-req" id="btn-copy-req" title="Copy Request Number"><i class="bx bx-copy" aria-hidden="true"></i> Copy ID</button>
+                <div class="booking-conf-actions">
+                  <button type="button" class="btn-download-pdf" id="btn-download-quotation-pdf" title="Download Rough Estimation Quotation PDF"><i class="bx bxs-file-pdf" aria-hidden="true"></i> Download Quotation PDF</button>
+                  <button type="button" class="btn-copy-req" id="btn-copy-req" title="Copy Request Number"><i class="bx bx-copy" aria-hidden="true"></i> Copy ID</button>
+                </div>
               </div>
               <div class="booking-conf-body">
-                <p class="booking-conf-desc" id="booking-conf-desc">A detailed request has been emailed to SimpleiTech; Cal.com will send your calendar invitation.</p>
+                <p class="booking-conf-desc" id="booking-conf-desc">A detailed request has been emailed to SimpleiTech; Cal.com will send your calendar invitation. Download your rough estimation PDF above for reference.</p>
                 <div class="booking-conf-grid" id="booking-conf-grid"></div>
+                <p class="booking-conf-footer-note"><i class="bx bx-info-circle" aria-hidden="true"></i> Your reference PDF contains your request ID, timestamp, selected scope, and preliminary non-binding rough estimation.</p>
               </div>
             </div>
           </form>
@@ -543,6 +548,7 @@
 
   <!-- Template Main JS File -->
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/quotation-pdf.js" defer></script>
   <script src="assets/js/consultation.js" defer></script>
 </body>
 
