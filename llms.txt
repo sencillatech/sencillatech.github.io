@@ -1,0 +1,40 @@
+# SimpleiTech — IT Consulting, Cloud, AI & Custom Software Engineering
+
+> SimpleiTech (`https://simpleitech.com`) is a specialized IT consulting and software engineering firm helping startups, scale-ups, and enterprises build, audit, modernize, and scale web applications, mobile apps, cloud infrastructure, and AI/LLM solutions.
+
+## Core Engagement Models
+SimpleiTech delivers predictable outcomes through five structured engagement tiers:
+1. **Quick-Pack Reviews (3–5 Days):** Rapid technical audits to flag immediate gaps, security risks, and quick-win improvements.
+2. **Focused Health Checks & Assessments (1–2 Weeks):** Structured readiness evaluations across architecture, code quality, APIs, cloud cost, and security.
+3. **Detailed Audits & Roadmaps (2–3 Weeks):** In-depth root-cause engineering analysis with prioritized execution plans.
+4. **Hands-On Implementation (2–8+ Weeks):** End-to-end production engineering, migrations, MVP builds, and system modernization.
+5. **Fractional CTO & Advisory (Ongoing):** Executive technical leadership, due diligence, vendor selection, and team coaching.
+
+## Core Service Domains & Tech Stack
+- **AI & LLM Engineering:** AI opportunity scans, AI POC feasibility reviews, RAG & AI chatbot architecture, LLM API configuration, GitHub Copilot adoption, AI-assisted legacy modernization.
+  - Pillar URL: https://simpleitech.com/services/ai-llm-consulting/
+- **Cloud Architecture & FinOps (AWS):** Emergency AWS cost reduction, FinOps unit-economics modeling (EC2, Lambda, S3), AWS Landing Zones, cloud migrations, Disaster Recovery (DR) & multi-region failover.
+  - Pillar URL: https://simpleitech.com/services/cloud-finops-consulting/
+- **DevOps, SRE & Platform Engineering:** CI/CD pipelines (GitHub Actions, GitLab CI), Docker & Kubernetes orchestration, observability & alert-noise reduction, chaos testing, monorepo & build optimization.
+  - Pillar URL: https://simpleitech.com/services/devops-sre-consulting/
+- **Web & Frontend Engineering:** Custom web applications, multi-tenant SaaS platforms, TypeScript, Node.js, Express.js, React, HTML/CSS, SSR/Static architectures.
+  - Pillar URL: https://simpleitech.com/services/web-development-consulting/
+- **Mobile App Development:** Native Android apps, cross-platform mobile applications, offline-first sync, mobile API design, launch-readiness audits.
+  - Pillar URL: https://simpleitech.com/services/mobile-app-development/
+- **Backend, APIs & Microservices:** API health checks, Java (11/17/21) & Spring Boot upgrades, Python/Flask APIs, Apache Kafka event streaming, distributed resilience patterns (circuit breakers, rate-limiting).
+  - Pillar URL: https://simpleitech.com/services/backend-api-microservices/
+- **Databases & Data Engineering:** PostgreSQL & NoSQL schema design, connection-pooling & query optimization, Redis caching, Elasticsearch clusters, ETL & BI data pipelines.
+  - Pillar URL: https://simpleitech.com/services/database-data-engineering/
+- **Cybersecurity & AppSec:** Vulnerability assessments, OAuth/IAM access-control hardening, DevSecOps supply-chain security, penetration testing & compliance readiness.
+  - Pillar URL: https://simpleitech.com/services/cybersecurity-appsec/
+- **QA, Testing & Release Engineering:** QA & test modernization, automated unit & integration test suites, load & performance engineering, release-readiness & rollback planning.
+  - Pillar URL: https://simpleitech.com/services/qa-test-automation/
+- **Fractional CTO & Technical Advisory:** Startup Fractional CTO, technical due diligence, architecture second opinion, build-vs-buy & vendor selection, engineering team coaching, MVP scoping.
+  - Pillar URL: https://simpleitech.com/services/fractional-cto-advisory/
+
+## Ideal Client Profile & Contact
+- **Clients Served:** Startups building MVPs, SaaS companies scaling infrastructure, and enterprises modernizing legacy Java/cloud/monolithic systems.
+- **Website:** https://simpleitech.com
+- **Services Directory:** https://simpleitech.com/services/
+- **Contact / Consultation:** https://simpleitech.com/contact-us.html
+- **Email:** sales@simpleitech.com

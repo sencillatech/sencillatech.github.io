@@ -73,6 +73,7 @@
   var estimateBreakdown = document.getElementById("estimate-breakdown");
   var estimateDiscountBadge = document.getElementById("estimate-discount-badge");
   var estimateRealPrice = document.getElementById("estimate-real-price");
+  var estimateDiscountWindow = document.getElementById("estimate-discount-window");
   var estimateValue = document.getElementById("estimate-value");
   var estimateTerms = document.getElementById("estimate-terms");
   var result = document.getElementById("consultation-result");
@@ -288,6 +289,8 @@
     card.dataset.rateMin = String(discMin);
     card.dataset.rateMax = String(discMax);
     card.dataset.discount = String(discount);
+    card.dataset.discountStartAt = (discount > 0 && service.discount_start_at) ? String(service.discount_start_at) : "";
+    card.dataset.discountEndAt = (discount > 0 && service.discount_end_at) ? String(service.discount_end_at) : "";
     card.dataset.custom = String(!baseMin && !baseMax);
     card.dataset.apiServiceId = service.id;
 
@@ -497,6 +500,134 @@
     });
   }
 
+  var currentDiscountDetails = "";
+  var currentDiscountWindow = "";
+  var currentDiscountSnapshotJson = "";
+
+  function formatIstShort(raw) {
+    if (!raw) return "";
+    if (window.SimpleiTechQuotationPdf && typeof window.SimpleiTechQuotationPdf.formatIstTimestamp === "function") {
+      return window.SimpleiTechQuotationPdf.formatIstTimestamp(raw);
+    }
+    var d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? String(raw) : d.toISOString();
+  }
+
+  function formatOfferWindowLabel(discountPct, startAt, endAt) {
+    if (!discountPct || discountPct <= 0) return "";
+    if (!startAt && !endAt) return "Open-Ended (No expiry set)";
+    if (startAt && endAt) return "From " + formatIstShort(startAt) + " to " + formatIstShort(endAt);
+    if (endAt) return "Immediate until " + formatIstShort(endAt);
+    return "From " + formatIstShort(startAt) + " (No end date)";
+  }
+
+  function buildDiscountSnapshot(cards, notSure, days) {
+    var multiplier = notSure ? 1 : days;
+    var minimumDiscounted = 0;
+    var maximumDiscounted = 0;
+    var minimumReal = 0;
+    var maximumReal = 0;
+    var items = [];
+    var discountedItems = [];
+    var windowMap = Object.create(null);
+    var distinctWindows = [];
+
+    cards.forEach(function (card) {
+      var choice = card.querySelector(".service-choice");
+      var svcName = choice ? choice.value : "Service";
+      var isCustom = card.dataset.custom === "true";
+      var low = isCustom ? 0 : Number(card.dataset.rateMin || card.dataset.rate || 0);
+      var high = isCustom ? 0 : Number(card.dataset.rateMax || card.dataset.rate || low);
+      var realLow = isCustom ? 0 : Number(card.dataset.realRateMin || card.dataset.realRate || low);
+      var realHigh = isCustom ? 0 : Number(card.dataset.realRateMax || card.dataset.realRate || high);
+      var discPct = isCustom ? 0 : Number(card.dataset.discount || 0);
+      var startAt = (discPct > 0 && card.dataset.discountStartAt) ? card.dataset.discountStartAt : null;
+      var endAt = (discPct > 0 && card.dataset.discountEndAt) ? card.dataset.discountEndAt : null;
+      var winLabel = formatOfferWindowLabel(discPct, startAt, endAt);
+
+      if (!isCustom) {
+        minimumDiscounted += low * multiplier;
+        maximumDiscounted += high * multiplier;
+        minimumReal += realLow * multiplier;
+        maximumReal += realHigh * multiplier;
+      }
+
+      var entry = {
+        id: card.dataset.apiServiceId || "",
+        service_name: svcName,
+        is_custom: isCustom,
+        real_rate_min: realLow,
+        real_rate_max: realHigh,
+        discounted_rate_min: low,
+        discounted_rate_max: high,
+        discount_percentage: discPct,
+        discount_start_at: startAt,
+        discount_end_at: endAt,
+        discount_window_label: winLabel
+      };
+      items.push(entry);
+
+      if (discPct > 0) {
+        discountedItems.push(entry);
+        if (winLabel && !windowMap[winLabel]) {
+          windowMap[winLabel] = true;
+          distinctWindows.push(winLabel);
+        }
+      }
+    });
+
+    var hasDiscount = discountedItems.length > 0 || maximumReal > maximumDiscounted;
+    var savingsMax = Math.max(0, maximumReal - maximumDiscounted);
+    var overallPct = maximumReal > 0 && savingsMax > 0
+      ? Math.round((savingsMax / maximumReal) * 100)
+      : (discountedItems.length ? discountedItems[0].discount_percentage : 0);
+
+    var detailsText = "";
+    var windowText = "";
+    if (hasDiscount) {
+      var perSvcParts = discountedItems.map(function (it) {
+        return it.service_name + " (" + it.discount_percentage + "% OFF)";
+      });
+      var formatINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+      var head = savingsMax > 0
+        ? overallPct + "% OFF (Save " + formatINR.format(savingsMax) + ")"
+        : (overallPct + "% OFF");
+      detailsText = perSvcParts.length ? (head + " | " + perSvcParts.join(", ")) : head;
+
+      if (distinctWindows.length === 1) {
+        windowText = distinctWindows[0];
+      } else if (distinctWindows.length > 1) {
+        windowText = discountedItems.map(function (it) {
+          return it.service_name + ": " + it.discount_window_label;
+        }).join("; ");
+      } else {
+        windowText = "Open-Ended (No expiry set)";
+      }
+    }
+
+    return {
+      hasDiscount: hasDiscount,
+      overallPct: overallPct,
+      savingsMax: savingsMax,
+      minimumDiscounted: minimumDiscounted,
+      maximumDiscounted: maximumDiscounted,
+      minimumReal: minimumReal,
+      maximumReal: maximumReal,
+      detailsText: detailsText,
+      windowText: windowText,
+      snapshotJson: JSON.stringify({
+        has_discount: hasDiscount,
+        overall_discount_pct: overallPct,
+        real_total_min: minimumReal,
+        real_total_max: maximumReal,
+        discounted_total_min: minimumDiscounted,
+        discounted_total_max: maximumDiscounted,
+        savings_max: savingsMax,
+        services: items
+      })
+    };
+  }
+
   function updateEstimate() {
     var selected = selectedServices();
     var durationValue = duration.value;
@@ -505,11 +636,20 @@
     if (!selected.length || (!notSure && !days)) {
       estimateCard.hidden = true;
       if (estimateBreakdown) estimateBreakdown.hidden = true;
+      if (estimateDiscountWindow) estimateDiscountWindow.hidden = true;
       estimateValue.value = "";
+      currentDiscountDetails = "";
+      currentDiscountWindow = "";
+      currentDiscountSnapshotJson = "";
       return;
     }
 
     var cards = selected.map(function (choice) { return choice.closest(".service-option"); });
+    var snap = buildDiscountSnapshot(cards, notSure, days);
+    currentDiscountDetails = snap.detailsText;
+    currentDiscountWindow = snap.windowText;
+    currentDiscountSnapshotJson = snap.snapshotJson;
+
     var hasCustomService = selected.some(function (choice) {
       return choice.closest(".service-option").dataset.custom === "true";
     });
@@ -521,28 +661,26 @@
       estimateCard.classList.add("has-custom-service");
       estimateBadge.textContent = "TAILORED QUOTE";
       estimateDisclaimer.textContent = "We’ll review the scope you describe and confirm the service details and price in a written quotation before any paid work begins.";
-      if (estimateBreakdown) estimateBreakdown.hidden = true;
+      if (snap.hasDiscount && estimateBreakdown && estimateRealPrice && estimateDiscountBadge) {
+        estimateDiscountBadge.textContent = snap.detailsText;
+        estimateRealPrice.textContent = "";
+        if (estimateDiscountWindow) {
+          estimateDiscountWindow.textContent = "Offer Window: " + snap.windowText;
+          estimateDiscountWindow.hidden = false;
+        }
+        estimateBreakdown.hidden = false;
+      } else {
+        if (estimateBreakdown) estimateBreakdown.hidden = true;
+        if (estimateDiscountWindow) estimateDiscountWindow.hidden = true;
+      }
       estimateCard.hidden = false;
       return;
     }
 
-    var minimumDiscounted = 0;
-    var maximumDiscounted = 0;
-    var minimumReal = 0;
-    var maximumReal = 0;
-    var multiplier = notSure ? 1 : days;
-
-    cards.forEach(function (card) {
-      var low = Number(card.dataset.rateMin || card.dataset.rate || 0);
-      var high = Number(card.dataset.rateMax || card.dataset.rate || low);
-      var realLow = Number(card.dataset.realRateMin || card.dataset.realRate || low);
-      var realHigh = Number(card.dataset.realRateMax || card.dataset.realRate || high);
-
-      minimumDiscounted += low * multiplier;
-      maximumDiscounted += high * multiplier;
-      minimumReal += realLow * multiplier;
-      maximumReal += realHigh * multiplier;
-    });
+    var minimumDiscounted = snap.minimumDiscounted;
+    var maximumDiscounted = snap.maximumDiscounted;
+    var minimumReal = snap.minimumReal;
+    var maximumReal = snap.maximumReal;
 
     var formatINR = new Intl.NumberFormat("en-IN", {
       style: "currency",
@@ -564,10 +702,15 @@
       var pct = Math.round((savings / maximumReal) * 100);
       estimateRealPrice.textContent = "Real Price: " + amountReal;
       estimateDiscountBadge.textContent = pct + "% OFF (Save " + formatINR.format(savings) + ")";
+      if (estimateDiscountWindow && snap.windowText) {
+        estimateDiscountWindow.textContent = "Offer Window: " + snap.windowText;
+        estimateDiscountWindow.hidden = false;
+      }
       estimateBreakdown.hidden = false;
       estimateValue.value = estimateTitle.textContent + " [Real price: " + amountReal + "; " + pct + "% discount applied]";
     } else {
       if (estimateBreakdown) estimateBreakdown.hidden = true;
+      if (estimateDiscountWindow) estimateDiscountWindow.hidden = true;
       estimateValue.value = estimateTitle.textContent + " (illustrative only; service discounts included where available)";
     }
 
@@ -1070,6 +1213,9 @@
         services: serviceSummary.value,
         estimated_work_days: workEstimate,
         illustrative_estimate: estimateValue.value,
+        discount_details: currentDiscountDetails,
+        discount_window: currentDiscountWindow,
+        discount_snapshot_json: currentDiscountSnapshotJson,
         preferred_payment_method: selectedPaymentMethod(),
         consultation_date_time: formattedConsultationTime,
         calendar_slot_start: new Date(currentSlot.start).toISOString(),
@@ -1077,6 +1223,7 @@
       };
 
       // 2. Call SimpleiTech Services API to generate official request number and persist to Cloudflare D1
+      var savedCreatedAt = null;
       try {
         var apiRes = await fetch(getServicesApiBase() + "/requests", {
           method: "POST",
@@ -1086,6 +1233,7 @@
         var apiData = await apiRes.json();
         if (apiRes.ok && apiData.request_number) {
           requestNumber = apiData.request_number;
+          savedCreatedAt = apiData.created_at || (apiData.request && apiData.request.created_at) || null;
         } else {
           requestNumber = generateFallbackRequestNumber();
         }
@@ -1094,27 +1242,52 @@
         requestNumber = generateFallbackRequestNumber();
       }
 
+      if (!savedCreatedAt) {
+        savedCreatedAt = new Date().toISOString().replace("T", " ").slice(0, 19);
+      }
+
       // 3. Create booking on Cal.com using the official request number
       var booking = await createBooking(requestNumber, currentSlot);
+      var calBookingRef = (booking && booking.uid) ? String(booking.uid) : "";
 
       // 4. Update the request in Cloudflare D1 with Cal.com booking reference UID
-      if (booking && booking.uid) {
+      if (calBookingRef) {
         try {
           await fetch(getServicesApiBase() + "/requests/" + encodeURIComponent(requestNumber), {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ cal_booking_reference: String(booking.uid) })
+            body: JSON.stringify({ cal_booking_reference: calBookingRef })
           });
         } catch (patchErr) {
           console.warn("Could not patch cal_booking_reference on request", patchErr);
         }
       }
 
+      var confirmedRecord = {
+        request_number: requestNumber,
+        client_name: requestPayload.client_name,
+        email: requestPayload.email,
+        phone_number: requestPayload.phone_number,
+        services: requestPayload.services,
+        estimated_work_days: requestPayload.estimated_work_days,
+        illustrative_estimate: requestPayload.illustrative_estimate,
+        discount_details: requestPayload.discount_details,
+        discount_window: requestPayload.discount_window,
+        discount_snapshot_json: requestPayload.discount_snapshot_json,
+        preferred_payment_method: requestPayload.preferred_payment_method,
+        consultation_date_time: requestPayload.consultation_date_time,
+        calendar_slot_start: requestPayload.calendar_slot_start,
+        cal_booking_reference: calBookingRef,
+        notes: requestPayload.notes,
+        status: "confirmed",
+        created_at: savedCreatedAt
+      };
+
       // 5. Send quotation request email
       try {
         await sendRequestEmail(requestNumber, booking);
         result.className = "consultation-result is-success";
-        result.textContent = "Booking confirmed. Your request number is " + requestNumber + ". A detailed request has been emailed to SimpleiTech; Cal.com will send your calendar invitation.";
+        result.textContent = "Booking confirmed. Your request number is " + requestNumber + ". A detailed request has been emailed to SimpleiTech; Cal.com will send your calendar invitation. You can also download your rough quotation PDF below.";
       } catch (emailError) {
         result.className = "consultation-result is-error";
         result.textContent = "Your consultation is booked and your request number is " + requestNumber + ", but the quotation email could not be sent. Please email sales@simpleitech.com and include this request number.";
@@ -1122,7 +1295,7 @@
       }
 
       // 6. Display the confirmed request card at the bottom of the journey
-      renderConfirmationCard(requestNumber, requestPayload, formattedConsultationTime);
+      renderConfirmationCard(requestNumber, confirmedRecord, formattedConsultationTime);
 
       if (typeof window.trackJourneyStage === "function") {
         window.trackJourneyStage("booked", {
@@ -1155,19 +1328,50 @@
     var reqNumEl = document.getElementById("confirmed-request-number");
     var gridEl = document.getElementById("booking-conf-grid");
     var copyBtn = document.getElementById("btn-copy-req");
+    var pdfBtn = document.getElementById("btn-download-quotation-pdf");
     if (!card || !reqNumEl) return;
+
+    var issuedDisplay = (window.SimpleiTechQuotationPdf && payload.created_at)
+      ? window.SimpleiTechQuotationPdf.formatIstTimestamp(payload.created_at)
+      : (payload.created_at || "Recorded");
 
     reqNumEl.textContent = reqNum;
     if (gridEl) {
-      gridEl.innerHTML = [
+      var items = [
         '<div class="booking-conf-item"><small>Client Name</small><strong>' + escapeHtml(payload.client_name) + '</strong></div>',
         '<div class="booking-conf-item"><small>Email</small><strong>' + escapeHtml(payload.email) + '</strong></div>',
         '<div class="booking-conf-item"><small>Mobile Number</small><strong>' + escapeHtml(payload.phone_number) + '</strong></div>',
         '<div class="booking-conf-item"><small>Consultation Time</small><strong>' + escapeHtml(formattedTime) + '</strong></div>',
         '<div class="booking-conf-item"><small>Requested Services</small><strong>' + escapeHtml(payload.services) + '</strong></div>',
         '<div class="booking-conf-item"><small>Estimated Work</small><strong>' + escapeHtml(payload.estimated_work_days) + '</strong></div>',
-        '<div class="booking-conf-item"><small>Planning Estimate</small><strong>' + escapeHtml(payload.illustrative_estimate) + '</strong></div>'
-      ].join("");
+        '<div class="booking-conf-item"><small>Planning Estimate</small><strong>' + escapeHtml(payload.illustrative_estimate) + '</strong></div>',
+        '<div class="booking-conf-item"><small>Issued Timestamp</small><strong>' + escapeHtml(issuedDisplay) + '</strong></div>'
+      ];
+      if (payload.discount_details) {
+        items.push('<div class="booking-conf-item"><small>Discount Applied</small><strong>' + escapeHtml(payload.discount_details) + '</strong></div>');
+      }
+      if (payload.discount_window) {
+        items.push('<div class="booking-conf-item"><small>Discount Window</small><strong>' + escapeHtml(payload.discount_window) + '</strong></div>');
+      }
+      if (payload.cal_booking_reference) {
+        items.push('<div class="booking-conf-item"><small>Cal.com Booking Ref</small><strong>' + escapeHtml(payload.cal_booking_reference) + '</strong></div>');
+      }
+      gridEl.innerHTML = items.join("");
+    }
+
+    if (pdfBtn) {
+      pdfBtn.onclick = function () {
+        if (window.SimpleiTechQuotationPdf && typeof window.SimpleiTechQuotationPdf.downloadQuotationPdf === "function") {
+          window.SimpleiTechQuotationPdf.downloadQuotationPdf(payload);
+          var originalHtml = pdfBtn.innerHTML;
+          pdfBtn.innerHTML = '<i class="bx bx-check" aria-hidden="true"></i> Quotation Downloaded';
+          setTimeout(function () {
+            pdfBtn.innerHTML = originalHtml;
+          }, 2200);
+        } else {
+          window.open(getServicesApiBase() + "/requests/" + encodeURIComponent(reqNum) + "/quotation.pdf", "_blank", "noopener");
+        }
+      };
     }
 
     if (copyBtn) {
