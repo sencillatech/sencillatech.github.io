@@ -1,0 +1,142 @@
+{
+  "start": "welcome",
+  "nodes": {
+    "welcome": {
+      "message": "Hi! Welcome to SimpleITech. Choose a topic below to explore our services, indicative INR pricing, or request a callback.",
+      "options": [
+        { "label": "Web & Full-Stack Solutions", "next": "web_fullstack" },
+        { "label": "Cloud, Edge & DevOps", "next": "cloud_edge" },
+        { "label": "Workflows & Automation", "next": "workflows_automation" },
+        { "label": "Pricing & Rough Quotations", "next": "pricing_hub" },
+        { "label": "Request a Callback / Quote", "action": "collect_lead" }
+      ]
+    },
+    "web_fullstack": {
+      "message": "We build fast, mobile-first websites and enterprise web applications using React, Angular, Node.js, Python, and Spring Boot. Which tier matches your project?",
+      "options": [
+        { "label": "Starter Static Site (from ₹14,999)", "next": "web_starter" },
+        { "label": "Professional Web App (from ₹49,999)", "next": "web_pro" },
+        { "label": "Enterprise Microservices (from ₹1,49,999)", "next": "web_enterprise" },
+        { "label": "QA, Testing & UX Audits", "next": "qa_testing" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "web_starter": {
+      "message": "Starter (₹14,999 one-time): Up to 5 responsive pages, UX wireframing, SEO meta setup, SSL + domain configuration, contact integration, and 30 days post-launch support.",
+      "options": [
+        { "label": "Request Starter Quote", "action": "collect_lead" },
+        { "label": "Back to Web & Full-Stack", "next": "web_fullstack" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "web_pro": {
+      "message": "Professional (from ₹49,999): React/Angular frontend + Node.js/Python REST API, PostgreSQL/MongoDB schema, authentication & roles, admin CMS, payment integration, and 90 days support.",
+      "options": [
+        { "label": "Request Professional Quote", "action": "collect_lead" },
+        { "label": "Back to Web & Full-Stack", "next": "web_fullstack" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "web_enterprise": {
+      "message": "Enterprise (from ₹1,49,999): Micro-frontends, Spring Boot/Node/Python microservices, Docker orchestration, Nginx load balancing, Redis caching, Jenkins CI/CD, and 6 months support.",
+      "options": [
+        { "label": "Talk to Engineering Sales", "action": "collect_lead" },
+        { "label": "Back to Web & Full-Stack", "next": "web_fullstack" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "qa_testing": {
+      "message": "Our Software Testing & UX QA covers cross-browser verification, security checks, regression suites, and usability audits to ship bug-free releases.",
+      "options": [
+        { "label": "Book a QA Consultation", "action": "collect_lead" },
+        { "label": "Back to Web & Full-Stack", "next": "web_fullstack" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "cloud_edge": {
+      "message": "We architect zero-downtime Cloud & Edge systems on Cloudflare Workers/D1, AWS, GCP, and Azure with Terraform, Docker, Jenkins, and Nginx. What do you need help with?",
+      "options": [
+        { "label": "Serverless Edge & Cloudflare D1", "next": "cloud_cloudflare" },
+        { "label": "Terraform IaC & CI/CD Pipelines", "next": "cloud_devops" },
+        { "label": "Managed Cloud Retainers (₹9,999+/mo)", "next": "cloud_tiers" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "cloud_cloudflare": {
+      "message": "Edge-native Cloudflare builds: Workers APIs, Cloudflare Pages static apps, D1 SQL databases, rate limiting, Turnstile bot defense, and global sub-50ms routing.",
+      "options": [
+        { "label": "Discuss Edge Architecture", "action": "collect_lead" },
+        { "label": "Back to Cloud & Edge", "next": "cloud_edge" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "cloud_devops": {
+      "message": "Infrastructure-as-Code & CI/CD: Versioned Terraform modules, multi-env Dev/Staging/Prod setup, Docker Compose / ECS / Kubernetes, blue-green deploys, and 24/7 alerting.",
+      "options": [
+        { "label": "Schedule DevOps Review", "action": "collect_lead" },
+        { "label": "Back to Cloud & Edge", "next": "cloud_edge" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "cloud_tiers": {
+      "message": "Cloud Retainers: Starter (₹9,999/mo: single-server Docker + SSL + backups), Professional (₹29,999/mo: Terraform + Jenkins + 12h SLA), Enterprise (₹79,999/mo: HA clusters + SOC2/GDPR prep + 4h SLA).",
+      "options": [
+        { "label": "Request Cloud Proposal", "action": "collect_lead" },
+        { "label": "Back to Cloud & Edge", "next": "cloud_edge" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "workflows_automation": {
+      "message": "We build deterministic workflows, rule-based chat assistants, Alexa Skills, Google Assistant Actions, and API/Sheets/CRM integrations without expensive recurring token fees.",
+      "options": [
+        { "label": "Rule-Based Website Workflows", "next": "automation_web" },
+        { "label": "Voice Skills (Alexa & Google)", "next": "automation_voice" },
+        { "label": "API, Webhook & CRM Integrations", "next": "automation_integrations" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "automation_web": {
+      "message": "Basic Bot (₹19,999 setup): Up to 15 structured flows, FAQ routing, lead qualification, Turnstile spam protection, D1 analytics, and branded shadow-DOM embedding.",
+      "options": [
+        { "label": "Get a Workflow Setup Quote", "action": "collect_lead" },
+        { "label": "Back to Workflows & Automation", "next": "workflows_automation" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "automation_voice": {
+      "message": "Voice & Multi-Platform (from ₹49,999): Certified Alexa Skills, Google Assistant Actions, up to 40 structured commands, API database hooks, and cross-platform QA.",
+      "options": [
+        { "label": "Discuss Voice Skill Scope", "action": "collect_lead" },
+        { "label": "Back to Workflows & Automation", "next": "workflows_automation" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "automation_integrations": {
+      "message": "Messaging & API Enterprise (custom / ₹1,29,999+): Connect website leads, Telegram/email alerts, Cal.com scheduling, Google Sheets/Drive, and internal CRMs reliably.",
+      "options": [
+        { "label": "Request Integration Scoping", "action": "collect_lead" },
+        { "label": "Back to Workflows & Automation", "next": "workflows_automation" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "pricing_hub": {
+      "message": "All pricing starts with transparent INR estimates and a written quotation before billing. Which category would you like to check?",
+      "options": [
+        { "label": "Web & App Pricing (₹14,999+)", "next": "web_fullstack" },
+        { "label": "Cloud & DevOps Plans (₹9,999+/mo)", "next": "cloud_tiers" },
+        { "label": "Automation & Voice Setup (₹19,999+)", "next": "automation_web" },
+        { "label": "How Consulting & Invoices Work", "next": "pricing_process" },
+        { "label": "Request Custom Estimate", "action": "collect_lead" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    },
+    "pricing_process": {
+      "message": "Step 1: Share requirements or pick services on our home estimator for an instant non-binding PDF quotation. Step 2: 30-min scoping call. Step 3: Approve written quote — zero upfront payment until approved.",
+      "options": [
+        { "label": "Request a Custom Quote Now", "action": "collect_lead" },
+        { "label": "Back to Pricing", "next": "pricing_hub" },
+        { "label": "Start Over", "next": "welcome" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https:; style-src 'self' 'unsafe-inline' https:; frame-src 'self' https://challenges.cloudflare.com https:; connect-src 'self' https://simpleitech-services-api.sencillatech.workers.dev https://challenges.cloudflare.com https:; img-src 'self' data: https:; font-src 'self' data: https:; frame-ancestors 'self';
